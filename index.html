@@ -22,7 +22,7 @@
   }
   button,input{font:inherit}
   button{cursor:pointer}
-  .wrap{max-width:560px;margin:0 auto;padding:14px 14px 74px}
+  .wrap{max-width:560px;margin:0 auto;padding:14px 14px 36px}
   .page{display:none}
   .page.active{display:block}
 
@@ -180,20 +180,12 @@
   .modal h2{margin:0 0 6px;color:#f6d789;font-size:22px;text-align:center}
   @media(min-width:640px){.modal{align-items:center}}
 
-  /* ---------- debug / version / banner ---------- */
+  /* ---------- version / banner ---------- */
   #err-banner{position:fixed;top:0;left:0;right:0;z-index:80;display:none;padding:12px 16px;
     background:#7c1d14;color:#ffe3de;font-size:15px;line-height:1.45;text-align:center}
   #err-banner.show{display:block}
   #version{position:fixed;right:12px;z-index:50;color:rgba(200,212,248,.62);font-size:12px;
     bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  #btn-debug{position:fixed;left:12px;z-index:50;min-height:36px;padding:6px 14px;border-radius:999px;
-    border:1px solid rgba(160,178,230,.45);background:rgba(4,10,36,.8);color:#aebadd;font-size:12.5px;letter-spacing:1px;
-    bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  #debug-panel{position:fixed;left:12px;right:12px;z-index:49;display:none;max-height:38dvh;overflow-y:auto;
-    border-radius:14px;border:1px solid rgba(160,178,230,.4);background:rgba(2,6,26,.94);padding:12px 14px;
-    font-size:12.5px;line-height:1.6;color:#aebadd;white-space:pre-wrap;word-break:break-all;
-    bottom:calc(52px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  #debug-panel.open{display:block}
 </style>
 </head>
 <body>
@@ -328,9 +320,7 @@
   </div>
 </div>
 
-<button id="btn-debug">DEBUG</button>
-<div id="debug-panel"><div id="debug-log"></div></div>
-<div id="version">v2026.12.21.1</div>
+<div id="version">v2026.12.21.2</div>
 
 <script>
 "use strict";
@@ -458,18 +448,12 @@ function normalizeRoom(v){
 
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?"":s).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-var logLines=[];
-function logLine(m){
-  logLines.push(new Date().toLocaleTimeString()+" "+m);
-  if(logLines.length>80) logLines.shift();
-  var el=$("debug-log"); if(el) el.textContent=logLines.join("\n");
-}
+function logLine(m){ if(window.console&&console.log) console.log(m); }
 function showError(m){
   var b=$("err-banner"); b.textContent=m||""; b.classList.toggle("show",!!m);
   if(m){ logLine("錯誤: "+m); setTimeout(function(){ if(b.textContent===m) b.classList.remove("show"); },6000); }
 }
 window.addEventListener("error",function(e){ showError("出錯："+(e.message||"未知錯誤")); logLine("window.error "+(e.message||"")); });
-$("btn-debug").addEventListener("click",function(){ $("debug-panel").classList.toggle("open"); });
 function showPage(id){
   document.querySelectorAll(".page").forEach(function(p){ p.classList.toggle("active",p.id===id); });
   window.scrollTo(0,0);
@@ -1150,7 +1134,7 @@ function showMultiFinal(){
 
 /* ================= init ================= */
 renderSelect();
-logLine("Mastermind 珠璣棋 v2026.12.21.1 載入，db="+(db?"就緒":"未就緒"));
+logLine("Mastermind 珠璣棋 v2026.12.21.2 載入，db="+(db?"就緒":"未就緒"));
 window.MM={pegs:pegs,secretFromSeed:secretFromSeed,sliderToMaxRows:sliderToMaxRows,
   roundAwards:roundAwards,computeStandings:computeStandings,finalWinnerIds:finalWinnerIds,
   isRoundComplete:isRoundComplete,normalizeRoom:normalizeRoom,fmtTime:fmtTime};
