@@ -267,7 +267,7 @@
     <div class="rows-big" id="hint-label">10 行提示</div>
     <input id="rng-hints" type="range" min="5" max="20" step="1" value="10" aria-label="提示行數推桿">
     <div class="ticks"><span>5 行</span><span>10 行</span><span>15 行</span><span>20 行</span></div>
-    <p class="hint" style="margin:10px 2px 0">開局預先有咁多行估計連黑白釘提示（唔會有 4 黑或者 4 白），跟住提示推答案。提示行唔計成績，自己估嘅行數先計。</p>
+    <p class="hint" style="margin:10px 2px 0">開局預先有咁多行估計連黑白釘提示（黑加白合共唔會有 4 粒），跟住提示推答案。提示行唔計成績，自己估嘅行數先計。</p>
   </div>
   <div class="card">
     <h2 id="rows-title">最多行數</h2>
@@ -343,7 +343,7 @@
   </div>
 </div>
 
-<div id="version">v2026.12.31.3</div>
+<div id="version">v2027.01.01.1</div>
 
 <script>
 "use strict";
@@ -380,7 +380,8 @@ function secretFromSeed(seed, colorCount){
   return out;
 }
 /* 推理模式：用同一種子衍生預先提示行（全房同一組提示）。
-   每行係一組估計連黑白釘；唔可以 4 黑（即係答案本身）或者 4 白（太易估），
+   每行係一組估計連黑白釘；黑+白合共 4 粒唔可以出現
+   （1黑3白／2黑2白／3黑1白／4黑／4白全部排除，因為四個顏色都出晒太易估），
    亦唔重複同一組估計。提示行唔計入玩家自己嘅行數。 */
 function hintsFromSeed(seed, colorCount, count){
   count=Math.max(5,Math.min(20,+count||10));
@@ -394,7 +395,7 @@ function hintsFromSeed(seed, colorCount, count){
     var key=guess.join(",");
     if(seen[key]) continue;
     var p=pegs(secret,guess);
-    if(p.black===4||p.white===4) continue;
+    if(p.black+p.white===4) continue;
     seen[key]=1;
     out.push({guess:guess,black:p.black,white:p.white});
   }
@@ -688,7 +689,7 @@ function renderSelectControls(){
     ?"自己提交嘅估計行數上限，只可以揀 1 至 5 行，冇無上限，增加難度。限行內估唔中，嗰局淘汰。"
     :"推到最盡係無上限，玩到估中為止。限行內估唔中，嗰局淘汰。";
   $("rules-mode").innerHTML=deduce
-    ?"🔍 推理模式：開局預先有 <b>"+s.hintRows+" 行提示</b>（金色行，唔會有 4 黑／4 白），跟提示推答案；自己最多估 <b>"+clampMaxRows(s.maxRows,"deduce")+" 行</b>，鬥快、鬥自己估嘅行數少。<br>"
+    ?"🔍 推理模式：開局預先有 <b>"+s.hintRows+" 行提示</b>（金色行，黑加白合共唔會有 4 粒），跟提示推答案；自己最多估 <b>"+clampMaxRows(s.maxRows,"deduce")+" 行</b>，鬥快、鬥自己估嘅行數少。<br>"
     :"";
   var rng=$("rng-rows");
   rng.min=deduce?1:10;
